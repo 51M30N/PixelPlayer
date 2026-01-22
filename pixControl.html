@@ -17,15 +17,15 @@ label { display:block; margin:10px 0; font-size:15px; }
 .col { flex: 1 1 320px; max-width: 420px; }
 .mono { font-family: monospace; white-space: pre; background:#fff; border:1px solid #ccc; padding:10px; border-radius:12px; text-align:left; }</style>
 </head><body>
-<form>
+<form onsubmit=\"return false;\">
 <h1>PixControl</h1>
 <button type="button" onclick="location.href='index.html'">Home</button>
 
 <label>NUMPIXELS</label><input id="n" type="number">
-<button onclick="fetch('/setNumPixels?value='+n.value)">Set</button>
+<button type="button" onclick="fetch('/setNumPixels?value='+n.value)">Set</button>
 
 <label>Program</label><input id="p" type="number">
-<button onclick="fetch('/program?value='+p.value)">Set</button>
+<button type="button" onclick="fetch('/program?value='+p.value)">Set</button>
 
 <label>Color Up</label><input id="cu" type="color" onchange="fetch('/setColorUp?value='+cu.value)">
 <label>Color Down</label><input id="cd" type="color" onchange="fetch('/setColorDown?value='+cd.value)">

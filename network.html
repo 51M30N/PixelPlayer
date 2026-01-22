@@ -17,14 +17,14 @@ label { display:block; margin:10px 0; font-size:15px; }
 .col { flex: 1 1 320px; max-width: 420px; }
 .mono { font-family: monospace; white-space: pre; background:#fff; border:1px solid #ccc; padding:10px; border-radius:12px; text-align:left; }</style>
 </head><body>
-<form>
+<form onsubmit=\"return false;\">
 <h1>Network</h1>
-<button onclick="location.href='index.html'">Home</button>
+<button type="button" onclick="location.href='index.html'">Home</button>
 <label>IP isole</label><input id="i1">
 <label>Port isole</label><input id="p1" type="number">
 <label>IP control</label><input id="i2">
 <label>Port control</label><input id="p2" type="number">
-<button onclick="fetch('/sendNetworkConfig?ipIsole='+i1.value+'&portIsole='+p1.value+'&ipControl='+i2.value+'&portControl='+p2.value)">Save</button>
+<button type="button" onclick="fetch('/sendNetworkConfig?ipIsole='+i1.value+'&portIsole='+p1.value+'&ipControl='+i2.value+'&portControl='+p2.value)">Save</button>
 </form>
 <script>
 const s=STUART_WS2812B_SIM.getState();

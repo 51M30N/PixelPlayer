@@ -17,17 +17,17 @@ label { display:block; margin:10px 0; font-size:15px; }
 .col { flex: 1 1 320px; max-width: 420px; }
 .mono { font-family: monospace; white-space: pre; background:#fff; border:1px solid #ccc; padding:10px; border-radius:12px; text-align:left; }</style>
 </head><body>
-<form>
+<form onsubmit=\"return false;\">
 <h1>Memory</h1>
-<button onclick="location.href='index.html'">Home</button>
+<button type="button" onclick="location.href='index.html'">Home</button>
 <select id="m"></select>
-<button onclick="fetch('/recallMemory?slot=1')">Recall slot 1</button>
+<button type="button" onclick="fetch('/recallMemory?slot=1')">Recall slot 1</button>
 <pre id="d" class="mono"></pre>
 </form>
 <script>
 function r(){
  fetch('/getDynamicData').then(r=>r.json()).then(s=>{
-  m.innerHTML=''; s.memories.forEach(x=>{let o=document.createElement('option');o.text=x;m.add(o);});
+  m.innerHTML=''; s.memories.forEach(x=>{let o=document.createElement('option'); o.value=x; o.textContent=x; m.add(o);});
   d.textContent=JSON.stringify(s.slots,null,2);
  });
 }
