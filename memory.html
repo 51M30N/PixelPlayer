@@ -1,36 +1,217 @@
 <!doctype html>
-<html><head>
+<html>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memory</title>
 <script src="app.js"></script>
-<style>body { font-family: Arial, sans-serif; text-align: center; background-color: #006f00; font-size: 15px; }
-.menu { margin-top: 15px; }
-.menu button { padding: 15px 30px; margin: 10px 10px 15px 10px; font-size: 15px; }
-.butonFonction button { padding: 15px 25px; margin: 10px 10px 20px 10px; font-size: 15px; }
-form { margin: 20px auto; padding: 20px; max-width: 900px; width: 100%; box-sizing: border-box;
-       background: #efefef; border-radius: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-input, select { display:block; margin:10px 0; font-size:15px; background:#f8ffee; padding:10px; width:100%;
-       box-sizing:border-box; border:1px solid #ccc; border-radius:5px; }
-label { display:block; margin:10px 0; font-size:15px; }
-.row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
-.col { flex: 1 1 320px; max-width: 420px; }
-.mono { font-family: monospace; white-space: pre; background:#fff; border:1px solid #ccc; padding:10px; border-radius:12px; text-align:left; }</style>
-</head><body>
-<form onsubmit=\"return false;\">
-<h1>Memory</h1>
-<button type="button" onclick="location.href='index.html'">Home</button>
-<select id="m"></select>
-<button type="button" onclick="fetch('/recallMemory?slot=1')">Recall slot 1</button>
-<pre id="d" class="mono"></pre>
-</form>
-<script>
-function r(){
- fetch('/getDynamicData').then(r=>r.json()).then(s=>{
-  m.innerHTML=''; s.memories.forEach(x=>{let o=document.createElement('option'); o.value=x; o.textContent=x; m.add(o);});
-  d.textContent=JSON.stringify(s.slots,null,2);
- });
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#006f00;
+  margin:0;
+  padding:0;
+  text-align:center;
 }
-setInterval(r,500); r();
+
+form {
+  margin: 20px auto;
+  padding: 20px;
+  max-width: 900px;
+  width: calc(100% - 24px);
+  background:#efefef;
+  border-radius: 30px;
+  box-sizing: border-box;
+}
+
+h1 { margin-top: 0; }
+
+.group {
+  background:#fff;
+  border:1px solid #ccc;
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:16px;
+  text-align:left;
+}
+
+label {
+  display:block;
+  margin:8px 0 4px;
+}
+
+input, select {
+  width:100%;
+  padding:10px;
+  font-size:15px;
+  box-sizing:border-box;
+}
+
+.menu {
+  text-align:center;
+  margin-bottom:16px;
+}
+
+.menu button {
+  padding:10px 18px;
+  font-size:14px;
+}
+
+.inline {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+}
+
+.inline > * {
+  flex: 1 1 220px;
+}
+
+.inline button {
+  flex: 0 0 auto;
+  padding:10px 16px;
+}
+
+.sep {
+  height:1px;
+  background:#ddd;
+  margin:14px 0;
+}
+
+pre {
+  background:#fff;
+  border:1px solid #ccc;
+  border-radius:12px;
+  padding:10px;
+  overflow:auto;
+  margin:0;
+}
+.small {
+  font-size: 12px;
+  color:#444;
+}
+</style>
+</head>
+
+<body>
+<form onsubmit="return false;">
+  <h1 style="text-align:center;">Memory</h1>
+
+  <div class="menu">
+    <button type="button" onclick="location.href='index.html'">Home</button>
+  </div>
+
+  <!-- Fichiers mémoire simulés -->
+  <div class="group">
+    <h3 style="margin:0 0 10px;">Simulated memory files</h3>
+
+    <label for="memSel">Select memory</label>
+    <select id="memSel"></select>
+
+    <div class="inline" style="margin-top:10px;">
+      <button type="button" onclick="recallFile()">Recall</button>
+      <button type="button" onclick="deleteFile()">Delete</button>
+    </div>
+
+    <div class="sep"></div>
+
+    <label for="newMem">Add a simulated file</label>
+    <div class="inline">
+      <input id="newMem" placeholder="ex: scene_01.json">
+      <button type="button" onclick="addFile()">Add</button>
+    </div>
+
+    <div class="small">Note: dans la simulation, “Recall file” change juste un paramètre (ex: program) pour montrer un effet.</div>
+  </div>
+
+  <!-- Slots -->
+  <div class="group">
+    <h3 style="margin:0 0 10px;">Slots (1..8)</h3>
+
+    <label for="slotNum">Slot</label>
+    <div class="inline">
+      <select id="slotNum"></select>
+      <button type="button" onclick="recordSlot()">Record slot</button>
+      <button type="button" onclick="recallSlot()">Recall slot</button>
+    </div>
+  </div>
+
+  <!-- Debug -->
+  <div class="group">
+    <h3 style="margin:0 0 10px;">Debug</h3>
+    <label>Slots content (JSON)</label>
+    <pre id="dump">{}</pre>
+  </div>
+</form>
+
+<script>
+  // init slot list
+  for (let i=1;i<=8;i++){
+    const o=document.createElement('option');
+    o.value=i; o.textContent=i;
+    slotNum.appendChild(o);
+  }
+
+  function render(){
+    fetch('/getDynamicData').then(r=>r.json()).then(s=>{
+      // files
+      memSel.innerHTML='';
+      (s.memories || []).forEach(m=>{
+        const o=document.createElement('option');
+        o.value=m; o.textContent=m;
+        memSel.appendChild(o);
+      });
+
+      // debug slots
+      dump.textContent = JSON.stringify(s.slots || {}, null, 2);
+    });
+  }
+
+  function recallFile(){
+    const v = memSel.value;
+    fetch('/recallMemory?menuMemoryValue='+encodeURIComponent(v))
+      .then(r=>r.text()).then(t=>alert(t));
+  }
+
+  function deleteFile(){
+    const v = memSel.value;
+    fetch('/deleteMemory?menuMemoryValue='+encodeURIComponent(v))
+      .then(r=>r.text()).then(t=>{ alert(t); render(); });
+  }
+
+  function addFile(){
+    const name = newMem.value.trim();
+    if(!name) return;
+
+    // on modifie l’état stocké par app.js (localStorage)
+    // IMPORTANT: adapte la clé si tu as changé LS_KEY dans app.js
+    const LS_KEY = "pixelplayer_sim_state_v3";
+
+    let s;
+    try { s = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e){ s = {}; }
+    s.memories = Array.from(new Set([...(s.memories || []), name]));
+    localStorage.setItem(LS_KEY, JSON.stringify(s));
+
+    newMem.value='';
+    render();
+  }
+
+  function recordSlot(){
+    fetch('/recordMemory?slot='+encodeURIComponent(slotNum.value))
+      .then(r=>r.text()).then(t=>{ alert(t); render(); });
+  }
+
+  function recallSlot(){
+    fetch('/recallMemory?slot='+encodeURIComponent(slotNum.value))
+      .then(r=>r.text()).then(t=>{ alert(t); render(); });
+  }
+
+  setInterval(render, 800);
+  render();
 </script>
-</body></html>
+
+</body>
+</html>
