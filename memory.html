@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory</title>
+<script src="app.js"></script>
+<style>body { font-family: Arial, sans-serif; text-align: center; background-color: #006f00; font-size: 15px; }
+.menu { margin-top: 15px; }
+.menu button { padding: 15px 30px; margin: 10px 10px 15px 10px; font-size: 15px; }
+.butonFonction button { padding: 15px 25px; margin: 10px 10px 20px 10px; font-size: 15px; }
+form { margin: 20px auto; padding: 20px; max-width: 900px; width: 100%; box-sizing: border-box;
+       background: #efefef; border-radius: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+input, select { display:block; margin:10px 0; font-size:15px; background:#f8ffee; padding:10px; width:100%;
+       box-sizing:border-box; border:1px solid #ccc; border-radius:5px; }
+label { display:block; margin:10px 0; font-size:15px; }
+.row { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+.col { flex: 1 1 320px; max-width: 420px; }
+.mono { font-family: monospace; white-space: pre; background:#fff; border:1px solid #ccc; padding:10px; border-radius:12px; text-align:left; }</style>
+</head><body>
+<form>
+<h1>Memory</h1>
+<button onclick="location.href='index.html'">Home</button>
+<select id="m"></select>
+<button onclick="fetch('/recallMemory?slot=1')">Recall slot 1</button>
+<pre id="d" class="mono"></pre>
+</form>
+<script>
+function r(){
+ fetch('/getDynamicData').then(r=>r.json()).then(s=>{
+  m.innerHTML=''; s.memories.forEach(x=>{let o=document.createElement('option');o.text=x;m.add(o);});
+  d.textContent=JSON.stringify(s.slots,null,2);
+ });
+}
+setInterval(r,500); r();
+</script>
+</body></html>
